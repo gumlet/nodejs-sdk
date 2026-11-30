@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.2](https://github.com/gumlet/nodejs-sdk/compare/v1.10.1...v1.10.2) (2026-11-30)
+
+
+### Chores
+
+* **api:** update generated SDK content ([17951a7](https://github.com/gumlet/nodejs-sdk/commit/17951a72ca11516ec23a120bfecca73b7b31e30b))
+
 ## [1.10.1](https://github.com/gumlet/nodejs-sdk/compare/v1.10.0...v1.10.1) (2026-11-30)
 
 
