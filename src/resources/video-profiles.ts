@@ -168,10 +168,6 @@ export interface VideoProfileCreateParams {
    */
   mp4_access?: boolean;
   /**
-   * Gumlet analyzes each input video on a wide range of visual aspects. Based on the analysis, it chooses a unique set of transcoding options for processing the video. This ensures that the output video is of optimal size and best quality. **Default: `true`**
-   */
-  per_title_encoding?: boolean;
-  /**
    * Currently, the minimum supported frame size is `57600` (`240x240`) pixels for `HLS/DASH` and `21025` (`145x145`) pixels for `MP4` format. However, enabling this flag will allow Gumlet to simply put your video asset into the specified delivery format without transcoding and optimization. Enabling this flag will cause any kind of specified video transformation to be ignored if you input video asset frame size is lower than the minimum supported frame size for the specified format. **Default: `false`**
    */
   process_low_resolution_input?: boolean;
@@ -457,10 +453,6 @@ export namespace VideoProfileListResponse {
        * @default true
        */
       mp4_access?: boolean;
-      /**
-       * @default true
-       */
-      per_title_encoding?: boolean;
     }
   }
 }
@@ -528,10 +520,6 @@ export interface VideoProfileUpdateParams {
    * Creates `mp4` version for download purpose in case of `MPEG-DASH` or `HLS` delivery format. **Default: `false`**
    */
   mp4_access?: boolean;
-  /**
-   * Gumlet analyzes each input video on a wide range of visual aspects. Based on the analysis, it chooses a unique set of transcoding options for processing the video. This ensures that the output video is of optimal size and best quality. **Default: `true`**
-   */
-  per_title_encoding?: boolean;
   /**
    * Currently, the minimum supported frame size is `57600` (`240x240`) pixels for `HLS/DASH` and `21025` (`145x145`) pixels for `MP4` format. However, enabling this flag will allow Gumlet to simply put your video asset into the specified delivery format without transcoding and optimization. Enabling this flag will cause any kind of specified video transformation to be ignored if you input video asset frame size is lower than the minimum supported frame size for the specified format. **Default: `false`**
    */
@@ -763,10 +751,6 @@ export namespace VideoProfileUpdateResponse {
      * @default true
      */
     mp4_access?: boolean;
-    /**
-     * @default true
-     */
-    per_title_encoding?: boolean;
   }
 }
 
@@ -795,10 +779,6 @@ export namespace VideoProfileRetrieveResponse {
      * @default true
      */
     mp4_access?: boolean;
-    /**
-     * @default true
-     */
-    per_title_encoding?: boolean;
     resolution?: string;
     /**
      * Flag that shows if AI generated chapters are enabled
