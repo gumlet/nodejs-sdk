@@ -4,7 +4,7 @@ import { APIResource } from '../resource';
 import { APIPromise } from '../api-promise';
 import type { RequestOptions } from '../internal/request-options';
 import { buildHeaders } from '../internal/headers';
-import { readSignedUploadFile, uploadToSignedURL } from '../core/signed-upload';
+import { readSignedUploadFile, releaseSignedUploadFile, uploadToSignedURL } from '../core/signed-upload';
 import { path as __scalarPath } from '../internal/utils/path';
 import type { Uploadable } from '../core/uploads';
 
@@ -310,7 +310,7 @@ export class VideoAssets extends APIResource {
   /**
    * This endpoint creates a video asset allowing upload of a video from the local file system and ingest media content into the Gumlet system for processing and delivery. Body parameters are the same as the Create Asset body parameters except for the `input` parameter, which this endpoint does not take. A successful response will be returned with `upload_url` field. You can make `PUT` request to that URL to upload video. To upload video using `upload_url` refer to [Direct Upload](https://docs.gumlet.com/developers/vod-developers-section/direct-upload#2.-use-the-url-to-upload-a-file) guide.
    *
-   * @param {Uploadable} file - The file to upload. It is sent to the pre-signed URL the request returns, without the client's credentials.
+   * @param {Uploadable} file - The file to upload. It is sent to the pre-signed URL the request returns, without the client's credentials. Through the platform `fetch` on Node (20.16+, 22.3+) and Bun, a `File`, a `Blob` or an `fs.createReadStream(path)` of a regular file is sent from its source rather than read into memory, as is an uncompressed `Response` with a `Content-Length` (sent once, without retries). On Node, a file sent from its source that changes before the upload ends fails the call; Bun sends it as it is then.
    * @param {VideoAssetUploadFileParams} body - The request body to send.
    * @param {RequestOptions} [options] - Options to apply to the request, such as headers and an abort signal.
    * @returns {Promise<VideoAssetUploadFileResponse>} 200
@@ -327,23 +327,28 @@ export class VideoAssets extends APIResource {
     body: VideoAssetUploadFileParams,
     options?: RequestOptions,
   ): Promise<VideoAssetUploadFileResponse> {
-    const content = await readSignedUploadFile(file);
-    const initiated: unknown = await this._client.post('/video/assets/upload', { body, ...options });
-    await uploadToSignedURL(
-      this._client,
-      initiated,
-      { urlField: ['upload_url'], method: 'PUT', body: 'binary' },
-      content,
-      options,
-    );
-    return initiated as VideoAssetUploadFileResponse;
+    const content = await readSignedUploadFile(file, this._client, 'binary');
+    try {
+      const initiated: unknown = await this._client.post('/video/assets/upload', { body, ...options });
+      await uploadToSignedURL(
+        this._client,
+        initiated,
+        { urlField: ['upload_url'], method: 'PUT', body: 'binary' },
+        content,
+        options,
+      );
+      return initiated as VideoAssetUploadFileResponse;
+    } catch (error) {
+      releaseSignedUploadFile(content);
+      throw error;
+    }
   }
 
   /**
    * Requests a thumbnail upload URL for the asset and PUTs the file to it.
    *
    * @param {string} assetID - An asset id for the previously created asset.
-   * @param {Uploadable} file - The file to upload. It is sent to the pre-signed URL the request returns, without the client's credentials.
+   * @param {Uploadable} file - The file to upload. It is sent to the pre-signed URL the request returns, without the client's credentials. Through the platform `fetch` on Node (20.16+, 22.3+) and Bun, a `File`, a `Blob` or an `fs.createReadStream(path)` of a regular file is sent from its source rather than read into memory, as is an uncompressed `Response` with a `Content-Length` (sent once, without retries). On Node, a file sent from its source that changes before the upload ends fails the call; Bun sends it as it is then.
    * @param {RequestOptions} [options] - Options to apply to the request, such as headers and an abort signal.
    * @returns {Promise<VideoAssetUploadThumbnailFileResponse>}
    *
@@ -360,19 +365,24 @@ export class VideoAssets extends APIResource {
     file: Uploadable,
     options?: RequestOptions,
   ): Promise<VideoAssetUploadThumbnailFileResponse> {
-    const content = await readSignedUploadFile(file);
-    const initiated: unknown = await this._client.post(
-      __scalarPath`/video/assets/${assetID}/thumbnail`,
-      options,
-    );
-    await uploadToSignedURL(
-      this._client,
-      initiated,
-      { urlField: ['upload_url'], method: 'PUT', body: 'binary' },
-      content,
-      options,
-    );
-    return initiated as VideoAssetUploadThumbnailFileResponse;
+    const content = await readSignedUploadFile(file, this._client, 'binary');
+    try {
+      const initiated: unknown = await this._client.post(
+        __scalarPath`/video/assets/${assetID}/thumbnail`,
+        options,
+      );
+      await uploadToSignedURL(
+        this._client,
+        initiated,
+        { urlField: ['upload_url'], method: 'PUT', body: 'binary' },
+        content,
+        options,
+      );
+      return initiated as VideoAssetUploadThumbnailFileResponse;
+    } catch (error) {
+      releaseSignedUploadFile(content);
+      throw error;
+    }
   }
 }
 

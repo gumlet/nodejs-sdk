@@ -381,12 +381,10 @@ export namespace FolderUpdateParams {
   }
 }
 
-export type FolderUpdateResponse =
-  | FolderUpdateResponse.FolderUpdateResponseItem
-  | FolderUpdateResponse.FolderUpdateResponseItem2;
+export type FolderUpdateResponse = FolderUpdateResponse.UnionMember0 | FolderUpdateResponse.UnionMember1;
 
 export namespace FolderUpdateResponse {
-  export interface FolderUpdateResponseItem {
+  export interface UnionMember0 {
     id?: string;
     name?: string;
     /**
@@ -423,7 +421,7 @@ export namespace FolderUpdateResponse {
     workspace_id?: string;
   }
 
-  export interface FolderUpdateResponseItem2 {
+  export interface UnionMember1 {
     message?: string;
     /**
      * @default 0
