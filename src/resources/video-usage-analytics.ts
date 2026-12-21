@@ -274,6 +274,7 @@ export interface VideoUsageAnalyticTopAssetsParams {
   workspace_id?: string;
   /**
    * Deprecated. Use `workspace_id` instead. Still accepted for backwards compatibility.
+   * @deprecated
    */
   collection_id?: string;
   /**

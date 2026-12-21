@@ -24,7 +24,9 @@ describe.concurrent('resource videoPlaylists', () => {
     { operation: 'listAll', path: '/video/playlist' },
     'listAll: only required params',
     async () => {
-      const videoPlaylist = await client.videoPlaylists.listAll();
+      const videoPlaylist = await client.videoPlaylists.listAll({
+        workspace_id: 'workspaceId',
+      });
     },
   );
   smokeCase(

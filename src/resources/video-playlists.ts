@@ -31,17 +31,19 @@ export class VideoPlaylists extends APIResource {
   /**
    * Get all playlists for given workspace
    *
-   * @param {VideoPlaylistListAllParams} [query] - The parameters to send with the request.
+   * @param {VideoPlaylistListAllParams} query - The parameters to send with the request.
    * @param {RequestOptions} [options] - Options to apply to the request, such as headers and an abort signal.
    * @returns {APIPromise<VideoPlaylistListAllResponse>} 200
    *
    * @example
    * ```ts
-   * const videoPlaylist = await client.videoPlaylists.listAll();
+   * const videoPlaylist = await client.videoPlaylists.listAll({
+   *   workspace_id: 'workspaceId',
+   * });
    * ```
    */
   listAll(
-    query: VideoPlaylistListAllParams | null | undefined = {},
+    query: VideoPlaylistListAllParams,
     options?: RequestOptions,
   ): APIPromise<VideoPlaylistListAllResponse> {
     return this._client.get('/video/playlist', { query, ...options });
@@ -307,9 +309,10 @@ export interface VideoPlaylistListAllParams {
   /**
    * Gumlet video workspace ID. Preferred. Provide one of `workspace_id` or the deprecated aliases below (same ID).
    */
-  workspace_id?: string;
+  workspace_id: string;
   /**
    * Deprecated. Use `workspace_id` instead. Still accepted for backwards compatibility.
+   * @deprecated
    */
   collection_id?: string;
 }

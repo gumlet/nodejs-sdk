@@ -12,11 +12,14 @@ The full API of this library can be found in [api.md](./api.md).
 - [Usage](#usage)
 - [API Reference](./api.md)
 - [Authentication](#authentication)
+- [File uploads](#file-uploads)
 - [Errors](#errors)
 - [Client Options](#client-options)
 - [Request Options](#request-options)
 - [Retries and Timeouts](#retries-and-timeouts)
 - [Webhooks](#webhooks)
+- [Raw responses](#raw-responses)
+- [Undocumented requests](#undocumented-requests)
 - [Helpers](#helpers)
 - [Logging](#logging)
 - [Requirements](#requirements)
@@ -67,6 +70,24 @@ Pass credentials to the generated client constructor. Environment variables are 
 Declared schemes:
 
 - `API_KEY` bearer token
+
+<br />
+
+## File uploads
+
+A file parameter is typed `Uploadable`: a `File`, a `Blob`, a fetch `Response`, or a Node.js `fs.ReadStream` such as `fs.createReadStream(path)`.
+
+```ts
+const channelViewer = await client.channelViewers.inviteCsv('videoWorkspaceId', {
+  viewers_csv: new File(['viewers.csv'], 'viewers.csv'),
+});
+```
+
+For anything else — a `Buffer`, a `Uint8Array`, an `ArrayBuffer` or an async iterable of chunks — `await toFile(contents, name)` from `@gumlet/nodejs-sdk` wraps it in a `File` with the name the part is sent under.
+
+Some methods upload a file to a pre-signed URL the API returns, usually on another host, then confirm the upload where the API asks for that. The upload carries only the file, its content type and the headers the API named for it, never the client's credentials, default headers or default query. The client's retries and timeout apply to it, the URL must be `https:` (plain `http:` only to this machine), and a redirect from the upload host is refused rather than followed. `isSignedUploadHostError(error)`, from `core/signed-upload`, tells an error the upload host answered with from one the API did.
+
+For a method that sends the file as the request body (not a multipart form), on Node (20.16+, 22.3+) and Bun, through the platform `fetch`, a `File`, a `Blob` or an `fs.createReadStream(path)` of a regular file is sent from its source rather than read into memory, and read again on a retry; an uncompressed `Response` with a `Content-Length` is sent once, as it arrives, without retries. Any other input is read into memory before the first request. On Node 20.16+ and 22.3+, an `fs.createReadStream(path)` of a regular file is reopened as a disk-backed `Blob`, so a file that changes or ends early while it uploads fails the call with the SDK's own error instead of sending other bytes; Bun sends the file as it is then, and an older Node reads it as a stream, with no such check.
 
 <br />
 
@@ -201,9 +222,43 @@ The same resource also has:
 
 <br />
 
+## Raw responses
+
+Chain `.withResponse()` onto a call to get the parsed value together with the fetch `Response` it came from:
+
+```ts
+const { data: videoAsset, response: httpResponse } = await client.videoAssets
+  .create({
+    format: 'ABR',
+    workspace_id: '<your workspace id>',
+    title: 'Example Title',
+    input: 'http://devimages.apple.com/iphone/samples/bipbop/bipbopall.m3u8',
+  })
+  .withResponse();
+console.log(httpResponse.status, httpResponse.headers);
+```
+
+`.asResponse()` returns the `Response` without reading its body, so you can read it yourself, for example as a stream. The request timeout stops applying once it resolves, so a slow body is read at your own pace.
+
+<br />
+
+## Undocumented requests
+
+For an endpoint the SDK has no method for, call the client’s `get`, `post`, `put`, `patch` or `delete` with a path relative to the base URL and a request options object (`body`, `query`, `headers` and the rest). These calls go through the client’s authentication, retries and timeouts:
+
+```ts
+const result = await client.post<{ id: string }>('/undocumented/endpoint', {
+  body: { name: 'value' },
+  query: { dry_run: true },
+});
+```
+
+The type argument names what the response body is parsed as; the SDK does not check it.
+
+<br />
+
 ## Helpers
 
-- Use `.withResponse()` on a request to inspect both parsed data and the raw `Response` object.
 - Every operation returns an `APIPromise`, so you can `await` it directly or chain `.withResponse()` — except a method that uploads a file to a pre-signed URL (a signed upload), which resolves to a plain `Promise` of its result.
 
 <br />
