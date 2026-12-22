@@ -655,7 +655,9 @@ Get all playlists for given workspace
 | Response | [`VideoPlaylistListAllResponse`](./src/resources/video-playlists.ts) |
 
 ```ts
-const videoPlaylist = await client.videoPlaylists.listAll();
+const videoPlaylist = await client.videoPlaylists.listAll({
+  workspace_id: 'workspaceId',
+});
 ```
 
 ### Add asset to playlist
@@ -1340,7 +1342,7 @@ Invite viewers to a channel by uploading a CSV file.
 
 ```ts
 const channelViewer = await client.channelViewers.inviteCsv('videoWorkspaceId', {
-  viewers_csv: 'viewers.csv',
+  viewers_csv: new File(['viewers.csv'], 'viewers.csv'),
 });
 ```
 

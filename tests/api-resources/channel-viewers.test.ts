@@ -36,7 +36,7 @@ describe.concurrent('resource channelViewers', () => {
     'inviteCsv',
     async () => {
       const channelViewer = await client.channelViewers.inviteCsv('videoWorkspaceId', {
-        viewers_csv: 'viewers.csv',
+        viewers_csv: new File(['viewers.csv'], 'viewers.csv'),
       });
     },
   );
