@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.10.2](https://github.com/gumlet/nodejs-sdk/compare/v1.10.1...v1.10.2) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** 15 breaking changes to the SDK surface.
+    - request-shape `videoPlaylists.listAll(query)` — parameter required in after only (breaking: parameter became required; calls that leave it out or pass undefined break)
+    - request-shape `videoPlaylists.listAll(query)` — parameter accepts null in before only (breaking: parameter no longer accepts null; calls passing null break)
+    - request-shape `VideoPlaylistListAllParams.workspace_id` — required in after only (breaking: member became required on a model a request also builds; calls that leave it out break)
+    - …and 12 more breaking changes (see the commit body)
+
+### Features
+
+* **api:** update SDK surface (32 changes) ([82674cf](https://github.com/gumlet/nodejs-sdk/commit/82674cfe42861ea0a3571a88bf0bab0ce7d7c2d9))
+
+
+### Chores
+
+* **api:** update generated SDK content ([17951a7](https://github.com/gumlet/nodejs-sdk/commit/17951a72ca11516ec23a120bfecca73b7b31e30b))
+* **api:** update SDK repository content ([1fad6c9](https://github.com/gumlet/nodejs-sdk/commit/1fad6c9c3be269c6876d04ad3b1810b266941612))
+* release 1.10.2 ([6eac603](https://github.com/gumlet/nodejs-sdk/commit/6eac6039debdddfa3a834f877e9d83766e99d1c0))
+
 ## [1.10.1](https://github.com/gumlet/nodejs-sdk/compare/v1.10.0...v1.10.1) (2026-11-30)
 
 
